@@ -15,6 +15,8 @@ source:
   - https://docs.zephyrproject.org/latest/boards/uiap/uiapduino_pro_micro_ch32v003/doc/index.html
   - https://www.ruby-lang.org/ja/news/2024/12/25/ruby-3-4-0-released/
   - https://github.com/ruby/prism
+  - https://github.com/tarosay/uiap-hid-web/blob/main/docs/lib/urb/compiler.js
+  - https://github.com/tarosay/uiap-hid-web/blob/main/docs/sketches/UIAPrubyVm/UIAPrubyVm.ino
 ---
 
 # UIAPruby で数百円のマイコンを Ruby で動かす
@@ -102,7 +104,15 @@ UIAPruby は、Ruby をそのまま小さくしたものではなく、**Ruby �
 
 書き方はオブジェクト指向そのもので、`led = GPIO.new(2, GPIO::OUT)` でオブジェクトを作り、`led.on` でメソッドを呼ぶ形になっている。
 
-一方、公式ページにある TinyVM の命令の一覧は、`GPIO_WRITE`(ピンに書く)・`WAIT_MS`(待つ)・`JMP`(ジャンプする)のような、ハードウェアを直接扱う命令が中心で、オブジェクトを作る命令やメソッドを探して呼ぶ命令は見あたらない。そのため、`led.on` のような書き方は、コンパイルのときに「2番ピンに 1 を書く」といった命令に置きかえられていると考えられる(命令の一覧からの推測で、公式ページに書かれているわけではない)。
+一方、公式ページにある TinyVM の命令の一覧は、`GPIO_WRITE`(ピンに書く)・`WAIT_MS`(待つ)・`JMP`(ジャンプする)のような、ハードウェアを直接扱う命令が中心で、オブジェクトを作る命令やメソッドを探して呼ぶ命令は見あたらない。実際、`led.on` のような書き方は、コンパイルのときに「2番ピンに 1 を書く」という命令に置きかえられている。コンパイラのソース([compiler.js](https://github.com/tarosay/uiap-hid-web/blob/main/docs/lib/urb/compiler.js))には、次のような部分がある。
+
+```js
+case 'on': case 'high': this.emit({ op: 'GPIO_WRITE', pin: varInfo.pin, value: 1 }); return;
+case 'off': case 'low': this.emit({ op: 'GPIO_WRITE', pin: varInfo.pin, value: 0 }); return;
+case 'toggle': this.emit({ op: 'GPIO_TOGGLE', pin: varInfo.pin }); return;
+```
+
+`led` は、コンパイラが「何番ピンか」を覚えておくための名前で、実行のときにオブジェクトとして存在するわけではない。
 
 RAM 2KB のマイコンでは、実行中にオブジェクトを持っておく余裕はほとんどない。その中で、Ruby らしい読みやすい書き方を使えるようにするための工夫といえる。作者の発表の「Ruby の最大の魅力である**書き心地**だけを持ち込む」という言葉は、この設計をよく表している。
 
@@ -110,7 +120,16 @@ RAM 2KB のマイコンでは、実行中にオブジェクトを持っておく
 |---|---|---|
 | ふつうの Ruby | Ruby 本体 | 中身までオブジェクト指向 |
 | mruby・PicoRuby | Ruby を小さくしたもの。もう少し大きいマイコン向け | 中身までオブジェクト指向(クラスも定義できる) |
-| UIAPruby | Ruby の文法で書ける専用の言語。RAM 2KB のマイコン向け | 書き方はオブジェクト指向。中身はハードウェアを直接扱う命令(推測) |
+| UIAPruby | Ruby の文法で書ける専用の言語。RAM 2KB のマイコン向け | 書き方はオブジェクト指向。中身はハードウェアを直接扱う命令 |
+
+### ソースコード
+
+UIAPruby のソースは、リポジトリ [tarosay/uiap-hid-web](https://github.com/tarosay/uiap-hid-web) で MIT ライセンスのもと公開されている。どちらも日本語のコメントが多く、読みやすい。
+
+| 部分 | ファイル | 中身 |
+|---|---|---|
+| ② コンパイラ | [docs/lib/urb/compiler.js](https://github.com/tarosay/uiap-hid-web/blob/main/docs/lib/urb/compiler.js) | JavaScript。Prism が作った文法の木を、URB1 のバイトコードに変換する |
+| ③ VM(TinyVM) | [docs/sketches/](https://github.com/tarosay/uiap-hid-web/tree/main/docs/sketches) の `UIAPrubyVm*.ino` | Arduino のスケッチ(C++)。使う部品の組み合わせごとにファイルがある。基本の部品だけのものは [UIAPrubyVm.ino](https://github.com/tarosay/uiap-hid-web/blob/main/docs/sketches/UIAPrubyVm/UIAPrubyVm.ino) |
 
 ## 書ける Ruby と、その制限
 
