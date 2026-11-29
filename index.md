@@ -27,6 +27,7 @@ Ruby本体のほか、Rubyと一緒によく使う外部の gem・ツールも�
 | [rbenv で Ruby のバージョンを切りかえる](docs/02-rbenv.md) | rbenv のしくみ、global・local・shell の使い分け、よくあるエラー |
 | [UIAPruby で数百円のマイコンを Ruby で動かす](docs/03-uiapruby.md) | UIAPduino 向けの Ruby 環境。ブラウザでバイトコードに変換するしくみと、できること・制限 |
 | [｜x｜ みたいな書き方、これは何？(ブロック引数)](docs/04-block-params.md) | ブロックが値を受けとるしくみ。いろいろな受けとり方と、_1・it などの別の書き方 |
+| [map で配列をまるごと変換する](docs/05-map.md) | 要素を1つずつ変換して新しい配列を作る map の使い方と、each とのちがい |
 
 <!-- toc:end -->
 
