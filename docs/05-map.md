@@ -4,9 +4,9 @@ nav_order: 5
 summary: 要素を1つずつ変換して新しい配列を作る map の使い方と、each とのちがい
 keywords: [map, collect, "map!", each, filter_map, with_index, transform_values, to_h, Enumerable, 配列, ハッシュ, Range, "&:"]
 checked: 2026-11-29
-verified: 実機
+verified: 未確認
 thirdparty: []
-source: 実機で確認(Ruby 3.3.10)
+source: AI(Claude)が試した(Ruby 3.3.10)。自分では未確認
 ---
 
 # map で配列をまるごと変換する

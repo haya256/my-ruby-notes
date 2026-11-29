@@ -4,10 +4,10 @@ nav_order: 2
 summary: rbenv のしくみ、global・local・shell の使い分け、よくあるエラー
 keywords: [rbenv, ruby-build, バージョン管理, .ruby-version, global, local, shell, shim, shims, プロキシ, exec, RBENV_VERSION, rbenv install, venv, pyenv, Python, Bundler, command not found, is not installed]
 checked: 2026-11-29
-verified: 一部実機
+verified: 未確認
 thirdparty: [rbenv]
 source:
-  - 実機で確認(rbenv 1.3.2、ruby-build 20260311、Ruby 3.3.10、Python 3.12.3、WSL の Linux)。インストールの手順だけは未確認
+  - AI(Claude)が試した(rbenv 1.3.2、ruby-build 20260311、Ruby 3.3.10、Python 3.12.3、WSL の Linux)。自分では未確認。インストールの手順は AI も試していない
   - https://github.com/rbenv/rbenv
   - https://github.com/rbenv/ruby-build
   - https://github.com/pyenv/pyenv
@@ -149,7 +149,7 @@ rbenv: version `3.4.9' is not installed (set by /path/to/proj/.ruby-version)
 rbenv: version `3.3' is not installed
 ```
 
-rbenv は、`3.3` を `3.3.10` に**読みかえてくれない**(rbenv 1.3.2 で確認)。`3.3.10` のように最後まで書く。
+rbenv は、`3.3` を `3.3.10` に**読みかえてくれない**(rbenv 1.3.2 で AI(Claude)が試した)。`3.3.10` のように最後まで書く。
 
 ### ほかのコマンドでは、ないとちゃんと止まる
 

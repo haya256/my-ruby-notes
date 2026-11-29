@@ -4,10 +4,10 @@ nav_order: 4
 summary: ブロックが値を受けとるしくみ。いろいろな受けとり方と、_1・it などの別の書き方
 keywords: [ブロック, ブロック引数, ブロックパラメータ, "|x|", each, map, do end, yield, 番号指定パラメータ, _1, _2, it, lambda, ブロックローカル変数, 分割代入, Rust, Smalltalk, JavaScript, Python, lambda 式]
 checked: 2026-11-29
-verified: 実機
+verified: 未確認
 thirdparty: []
 source:
-  - 実機で確認(Ruby 3.3.10)。it は Ruby 3.3 で使えないことまでを確認
+  - AI(Claude)が試した(Ruby 3.3.10)。it は Ruby 3.3 で使えないことまでを試した。自分では未確認
   - https://www.ruby-lang.org/ja/news/2019/12/25/ruby-2-7-0-released/
   - https://www.ruby-lang.org/ja/news/2024/12/25/ruby-3-4-0-released/
   - https://doc.rust-lang.org/reference/influences.html

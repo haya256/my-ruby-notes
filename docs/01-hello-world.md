@@ -4,9 +4,9 @@ nav_order: 1
 summary: Ruby で最初のプログラムを動かす(ruby コマンド・irb・-e)
 keywords: [Hello World, puts, print, p, irb, ruby -e, はじめて, 文字列, 式展開]
 checked: 2026-11-29
-verified: 実機
+verified: 一部自分で確認
 thirdparty: []
-source: 実機で確認(Ruby 3.3.10、WSL の Linux、rbenv)
+source: 自分で確認したのは手順 0〜1(ruby -v、ruby hello.rb)。ほかは AI(Claude)が試した(Ruby 3.3.10、WSL の Linux、rbenv)
 ---
 
 # Hello World をやってみる
@@ -79,7 +79,7 @@ Hello, World!
 | `print "Hello"` | `Hello`(改行しない) | `nil` | 続けて出したいとき |
 | `p "Hello"` | `"Hello"`(引用符つき) | 渡したもの(`"Hello"`) | デバッグで中身を確かめる |
 
-実際に試した結果:
+AI(Claude)が試した結果:
 
 ```bash
 ruby -e 'print "Hello"; print "World"; puts'
@@ -110,5 +110,5 @@ ruby -e "puts 'Hello, #{1+1}'"
   > 1  puts "Hello
   bad.rb:1: unterminated string meets end of file (SyntaxError)
   ```
-- `ruby -e` を使うときは、外側を `'`、中の文字列を `"` にすると、シェル(bash)とぶつかりにくい。外側を `"` にすると、中の `$` や `` ` `` をシェルが先に読んでしまうので注意(`#{...}` はそのまま Ruby に渡ることを確認した)
-- この記事は WSL(Linux)+ rbenv の Ruby 3.3.10 で確認した。Windows のコマンドプロンプトでは引用符の扱いがちがうので、`-e` の書き方が変わる(未確認)
+- `ruby -e` を使うときは、外側を `'`、中の文字列を `"` にすると、シェル(bash)とぶつかりにくい。外側を `"` にすると、中の `$` や `` ` `` をシェルが先に読んでしまうので注意(`#{...}` はそのまま Ruby に渡ることを AI(Claude)が試した)
+- この記事は WSL(Linux)+ rbenv の Ruby 3.3.10 で、手順 0〜1 を自分で確認し、ほかは AI(Claude)が試した。Windows のコマンドプロンプトでは引用符の扱いがちがうので、`-e` の書き方が変わる(未確認)

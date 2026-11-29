@@ -50,7 +50,10 @@ LOCK = ROOT / ".kb-engine-lock.json"  # 取りこんだテンプレートの版�
 
 REQUIRED = ["title", "summary", "keywords", "checked", "verified", "source"]
 # thirdparty も必須だが、空のリスト [] を許すので REQUIRED とは別に検査する
-VERIFIED_VALUES = ["実機", "一部実機", "ネットのみ"]
+# verified の値。「自分で確認」は著作権者(_data/kb.json の author)が自分で確かめたときだけ。AI が試しただけなら「未確認」
+VERIFIED_VALUES = ["自分で確認", "一部自分で確認", "未確認"]
+# 以前の値。sync が新しい値に書きかえる(各 notes は update のあとの sync で移る)
+OLD_VERIFIED = {"実機": "自分で確認", "一部実機": "一部自分で確認", "ネットのみ": "未確認"}
 STALE_DAYS = 180  # checked がこれより古ければ警告する
 
 # サイト(_config.yml)に出さないファイル
@@ -388,7 +391,7 @@ def build_ai_block(conf):
 - 回答の最後に、**参照した記事のファイル名**を示す
 - 回答の最後に、非公式の個人メモであり、正確な情報は公式サポートで確認するよう一言添える
 - 各記事の `checked`(確認日)が古い場合、{s}の仕様が変わっている可能性があることを一言添える
-- 記事の `verified` が「ネットのみ」の場合は、実機では未確認の情報であることを一言添える
+- 記事の `verified` が「未確認」の場合は、{conf['author']} が自分では確かめていない情報であることを一言添える
 - 記事の `thirdparty` にサービス名がある場合、そのサービスについて答えるときは、**{s}の公式機能ではない外部サービスであること**を必ず伝える。公式機能と誤解される言い方をしない
 - マニュアルに書いていない内容は、無理に答えず「マニュアルには記載がない」と伝える
 - 日本語で答える。{s}の画面上の名前は「」で囲む"""
@@ -441,7 +444,7 @@ def build_ask_block(conf, for_readme=False):
 - 回答の最後に、**参照した記事のタイトルと URL** を示す
 - 回答の最後に、非公式の個人メモであり、正確な情報は{conf['support_name']}で確認するよう一言添える
 - 記事の「確認日」が古いときは、{s}の仕様が変わっている可能性があることを一言添える
-- 記事が「実機では未確認(ネットの情報のみ)」のときは、実機では未確認の情報であることを一言添える
+- 記事が「自分では未確認」のときは、{conf['author']} が自分では確かめていない情報であることを一言添える
 - 外部サービスについて答えるときは、**{s}の公式機能ではない外部サービスであること**を必ず伝える。公式機能と誤解される言い方をしない
 - サイトに書いていないことは、無理に答えず「このサイトには記載がない」と伝える
 - 日本語で答える"""
@@ -693,7 +696,7 @@ def cmd_status(args):
     for path in articles(include_private=True):
         fm = load(path) or {}
         verified = fm.get("verified", "?")
-        if args.todo and verified == "実機":
+        if args.todo and verified == "自分で確認":
             continue
         thirdparty = fm.get("thirdparty") or []
         if args.thirdparty and not thirdparty:
@@ -770,7 +773,10 @@ def cmd_check(args):
 
         verified = fm.get("verified")
         if verified and verified not in VERIFIED_VALUES:
-            errors.append(f"{name}: verified は {' / '.join(VERIFIED_VALUES)} のどれか(今は「{verified}」)")
+            if verified in OLD_VERIFIED:
+                errors.append(f"{name}: verified の「{verified}」は以前の値。python3 notes.py sync で「{OLD_VERIFIED[verified]}」に直せる")
+            else:
+                errors.append(f"{name}: verified は {' / '.join(VERIFIED_VALUES)} のどれか(今は「{verified}」)")
 
         checked = fm.get("checked")
         if checked:
@@ -827,9 +833,34 @@ def cmd_check(args):
     return 1 if errors else 0
 
 
+def migrate_verified(conf):
+    """記事の verified が以前の値(実機 / 一部実機 / ネットのみ)なら、新しい値に書きかえる。"""
+    moved = []
+    for path in articles(include_private=True):
+        text = path.read_text(encoding="utf-8")
+        m = FRONTMATTER_RE.match(text)
+        if not m:
+            continue
+        vm = re.search(r"^verified: *(.*?) *$", m.group(0), flags=re.M)
+        if not vm or vm.group(1) not in OLD_VERIFIED:
+            continue
+        old, new = vm.group(1), OLD_VERIFIED[vm.group(1)]
+        head = m.group(0)[:vm.start()] + f"verified: {new}" + m.group(0)[vm.end():]
+        path.write_text(head + text[m.end():], encoding="utf-8")
+        moved.append((path, old, new))
+    if moved:
+        print("verified を新しい値に書きかえました(「実機で確認」は「自分で確認」になりました)。")
+        for path, old, new in moved:
+            print(f"  {rel(path)}: {old} → {new}")
+        print(f"「自分で確認」は {conf['author']} が自分で確かめたときだけです。AI が試しただけの記事は「未確認」に直し、")
+        print("本文や source の「実機で確認」も「自分で確認」「AI(Claude)が試した」に書き分けてください。")
+    return moved
+
+
 def cmd_sync(args):
     conf = kb()
     status = 0
+    migrate_verified(conf)
     for path, (expected, problems) in generated(conf).items():
         if problems:
             for problem in problems:
@@ -866,7 +897,7 @@ def cmd_new(args):
     if args.summary:
         text = re.sub(r"^summary: .*$", f"summary: {args.summary}", text, count=1, flags=re.M)
     text = re.sub(r"^checked: .*$", f"checked: {today().isoformat()}", text, count=1, flags=re.M)
-    text = re.sub(r"^verified: .*$", "verified: ネットのみ", text, count=1, flags=re.M)
+    text = re.sub(r"^verified: .*$", "verified: 未確認", text, count=1, flags=re.M)
     text = text.replace("# (記事タイトル)", f"# {args.title}", 1)
     path.write_text(text, encoding="utf-8")
     print(f"{rel(path)} を作りました。" + ("(非公開。公開するときは python3 notes.py publish " + path.name + ")" if private else "(公開)"))
@@ -895,7 +926,9 @@ def cmd_verify(args):
     head = re.sub(r"^checked: .*$", f"checked: {today().isoformat()}", head, count=1, flags=re.M)
     path.write_text(head + text[m.end():], encoding="utf-8")
     print(f"{rel(path)}: verified を「{args.value}」、checked を {today().isoformat()} にしました。")
-    print("source に「実機で確認」を書いたか確認してください。")
+    if args.value != "未確認":
+        print(f"「{args.value}」は {kb()['author']} が自分で確かめたときだけです。AI が試しただけなら「未確認」にします。")
+        print("source に「自分で確認」を書いたか確認してください。")
     return 0
 
 
@@ -1095,7 +1128,7 @@ permalink: /
 
 {{: .warning }}
 これは個人が作成した**非公式**のメモです。{{{{ site.data.kb.owner_org }}}} とは関係ありません。
-{{{{ site.data.kb.subject }}}}の仕様はよく変わります。各記事の「確認日」と「実機で確認したか」を見て、正確な情報は [{{{{ site.data.kb.support_name }}}}]({{{{ site.data.kb.support_url }}}}) で確認してください。
+{{{{ site.data.kb.subject }}}}の仕様はよく変わります。各記事の「確認日」と「自分で確認したか」を見て、正確な情報は [{{{{ site.data.kb.support_name }}}}]({{{{ site.data.kb.support_url }}}}) で確認してください。
 
 {{: .note }}
 外部サービスは**{{{{ site.data.kb.subject }}}}の公式機能ではありません**。紹介するだけで、推奨や保証はしません。
@@ -1293,7 +1326,7 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
 
     p = sub.add_parser("status", help="記事の一覧と、テンプレートの版を表示する")
-    p.add_argument("--todo", action="store_true", help="verified が「実機」でない記事だけ表示する")
+    p.add_argument("--todo", action="store_true", help="verified が「自分で確認」でない記事だけ表示する")
     p.add_argument("--thirdparty", action="store_true", help="外部サービス(thirdparty)を扱う記事だけ表示する")
     p.set_defaults(func=cmd_status)
 

@@ -4,9 +4,9 @@ nav_order: 7
 summary: nil は世界に1つだけの「何もない」オブジェクト。false や空の文字列とのちがい、nil が出てくる場面と防ぎ方
 keywords: [nil, false, true, null, "\"\"", 空文字列, NilClass, FalseClass, nil?, empty?, object_id, NoMethodError, "&.", ぼっち演算子, "||=", None, undefined]
 checked: 2026-11-29
-verified: 実機
+verified: 未確認
 thirdparty: []
-source: 実機で確認(Ruby 3.3.10。ほかの言語との比較は Node.js 26.13.1・Python 3.12.3)
+source: AI(Claude)が試した(Ruby 3.3.10。ほかの言語との比較は Node.js 26.13.1・Python 3.12.3)。自分では未確認
 ---
 
 # nil・false・空の文字列のちがい(Ruby に null はない)
@@ -140,7 +140,7 @@ p flag   # => true(false が true に書きかわった)
 | 空の文字列かどうか | `x.empty?` |
 | nil か空の文字列か | <code>x.nil? &#124;&#124; x.empty?</code> |
 
-試した結果:
+AI(Claude)が試した結果:
 
 | 値 | `nil?` | if での判定 |
 |---|---|---|

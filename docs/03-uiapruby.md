@@ -4,7 +4,7 @@ nav_order: 3
 summary: UIAPduino 向けの Ruby 環境。ブラウザでバイトコードに変換するしくみと、できること・制限
 keywords: [UIAPruby, UIAPduino, URB Lab, マイコン, 電子工作, CH32V003, RISC-V, TinyVM, バイトコード, Prism, パーサー, オブジェクト指向, .urb, WebHID, Prism, mruby, Wakayama.rb, UIAP, Umeta & Ikki Automotive Parts, Arduino, URB Block Lab, ブロック, Scratch, EEPROM, GPIO, PWM, ADC, Lチカ]
 checked: 2026-11-29
-verified: ネットのみ
+verified: 未確認
 thirdparty: [UIAPruby, UIAPduino]
 source:
   - https://github.com/tarosay/uiap-hid-web

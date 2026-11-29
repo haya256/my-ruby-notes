@@ -4,9 +4,9 @@ nav_order: (番号。notes.py new が自動で入れる)
 summary: (目次に載せる一行の説明)
 keywords: [キーワード1, キーワード2]
 checked: YYYY-MM-DD
-verified: ネットのみ(実機 / 一部実機 / ネットのみ)
+verified: 未確認(自分で確認 / 一部自分で確認 / 未確認)
 thirdparty: []
-source: (参考にしたURLなど。自分で試した場合は「実機で確認」)
+source: (参考にしたURLなど。自分で試した場合は「自分で確認」)
 ---
 
 # (記事タイトル)
