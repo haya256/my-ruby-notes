@@ -13,6 +13,8 @@ source:
   - https://uiap.jp/
   - https://www.tindie.com/products/uiap/uiapduino-pro-micro-ch32v003-v14
   - https://docs.zephyrproject.org/latest/boards/uiap/uiapduino_pro_micro_ch32v003/doc/index.html
+  - https://www.ruby-lang.org/ja/news/2024/12/25/ruby-3-4-0-released/
+  - https://github.com/ruby/prism
 ---
 
 # UIAPruby で数百円のマイコンを Ruby で動かす
@@ -74,7 +76,7 @@ UIAPduino のチップ(CH32V003、RISC-V)は、**Flash 16KB・RAM 2KB** しか�
 
 ```
 Ruby のコード
-  ↓ ① 構文を読む           … Prism(Ruby 公式のパーサー)の WASM 版。ブラウザの中で動く
+  ↓ ① 構文を読む           … Prism(Ruby 公式のパーサー)の WASM 版(npm の @ruby/prism)。ブラウザの中で動く
 文法の木
   ↓ ② バイトコードに変換     … UIAPruby のコンパイラ。ブラウザの中で動く
 .urb ファイル(URB1 形式)
@@ -83,7 +85,7 @@ Ruby のコード
 LED が光る
 ```
 
-Ruby の文法を正しく読む部分(①)には、Ruby 本体と同じパーサー **Prism** を使っている。そのうえで、変換(②)と実行(③)の部分を、小さなマイコンに合わせて作っている。
+Ruby の文法を正しく読む部分(①)には、**Prism** を使っている。Prism は Ruby の公式のパーサーで、Ruby 3.4 からは Ruby 本体でも標準のパーサーとして使われている。そのうえで、変換(②)と実行(③)の部分を、小さなマイコンに合わせて作っている。
 
 - 作者の発表では「VM を丸ごと載せるのではなく、Ruby の最大の魅力である**書き心地**だけを持ち込む」と説明されている
 - mruby はビルドに Ruby と rake が必要で、Arduino IDE だけでは完結しない。UIAPruby は「**ブラウザが rake になる**」(発表スライドより)ので、ブラウザだけで完結する
