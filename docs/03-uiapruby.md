@@ -2,7 +2,7 @@
 title: UIAPruby で数百円のマイコンを Ruby で動かす
 nav_order: 3
 summary: UIAPduino 向けの Ruby 環境。ブラウザでバイトコードに変換するしくみと、できること・制限
-keywords: [UIAPruby, UIAPduino, URB Lab, マイコン, 電子工作, CH32V003, RISC-V, TinyVM, バイトコード, .urb, WebHID, Prism, mruby, Wakayama.rb, UIAP, Umeta & Ikki Automotive Parts, Arduino, GPIO, PWM, ADC, Lチカ]
+keywords: [UIAPruby, UIAPduino, URB Lab, マイコン, 電子工作, CH32V003, RISC-V, TinyVM, バイトコード, Prism, パーサー, オブジェクト指向, .urb, WebHID, Prism, mruby, Wakayama.rb, UIAP, Umeta & Ikki Automotive Parts, Arduino, GPIO, PWM, ADC, Lチカ]
 checked: 2026-11-29
 verified: ネットのみ
 thirdparty: [UIAPruby, UIAPduino]
@@ -73,16 +73,42 @@ UIAPduino について:
 UIAPduino のチップ(CH32V003、RISC-V)は、**Flash 16KB・RAM 2KB** しかない。マイコン向けの Ruby として知られる mruby でも、そのまま載せるには小さすぎる。そこで UIAPruby は、重い処理をブラウザ側に任せている。
 
 ```
-ブラウザ:Ruby のコード → 構文を解析(@ruby/prism の WASM 版)
-          → 独自のバイトコード(URB1 形式、.urb ファイル)に変換
-   ↓ USB で送る(WebHID)
-マイコン:microSD カードに保存 → 小さな VM(TinyVM)が実行する
+Ruby のコード
+  ↓ ① 構文を読む           … Prism(Ruby 公式のパーサー)の WASM 版。ブラウザの中で動く
+文法の木
+  ↓ ② バイトコードに変換     … UIAPruby のコンパイラ。ブラウザの中で動く
+.urb ファイル(URB1 形式)
+  ↓ USB で送る(WebHID)。microSD カードに保存される
+  ↓ ③ 実行                 … UIAPruby の小さな VM(TinyVM)。マイコンの上で動く
+LED が光る
 ```
+
+Ruby の文法を正しく読む部分(①)には、Ruby 本体と同じパーサー **Prism** を使っている。そのうえで、変換(②)と実行(③)の部分を、小さなマイコンに合わせて作っている。
 
 - 作者の発表では「VM を丸ごと載せるのではなく、Ruby の最大の魅力である**書き心地**だけを持ち込む」と説明されている
 - mruby はビルドに Ruby と rake が必要で、Arduino IDE だけでは完結しない。UIAPruby は「**ブラウザが rake になる**」(発表スライドより)ので、ブラウザだけで完結する
 - 使う機能(PWM・音・センサーなど)は、部品として選んで VM に組みこむ方式。mruby の mrbgems にあたるもの、と説明されている
 - UIAPruby は mruby や PicoRuby とは別もので、独自のコンパイラと VM を持っている
+
+### Ruby の「書き心地」に絞った設計
+
+UIAPruby は、Ruby をそのまま小さくしたものではなく、**Ruby の文法で書ける、UIAPduino 専用の小さな言語**と考えるとわかりやすい。
+
+- `if`・`loop` などの**文法**は Ruby と同じ
+- `GPIO.new`・`PWM.new` などは Ruby 本体にはないもので、UIAPruby が UIAPduino のために用意している
+- ふつうの Ruby にある文字列の操作やクラスの定義などは、公式ページには出てこない
+
+書き方はオブジェクト指向そのもので、`led = GPIO.new(2, GPIO::OUT)` でオブジェクトを作り、`led.on` でメソッドを呼ぶ形になっている。
+
+一方、公式ページにある TinyVM の命令の一覧は、`GPIO_WRITE`(ピンに書く)・`WAIT_MS`(待つ)・`JMP`(ジャンプする)のような、ハードウェアを直接扱う命令が中心で、オブジェクトを作る命令やメソッドを探して呼ぶ命令は見あたらない。そのため、`led.on` のような書き方は、コンパイルのときに「2番ピンに 1 を書く」といった命令に置きかえられていると考えられる(命令の一覧からの推測で、公式ページに書かれているわけではない)。
+
+RAM 2KB のマイコンでは、実行中にオブジェクトを持っておく余裕はほとんどない。その中で、Ruby らしい読みやすい書き方を使えるようにするための工夫といえる。作者の発表の「Ruby の最大の魅力である**書き心地**だけを持ち込む」という言葉は、この設計をよく表している。
+
+| | 中身 | オブジェクト指向 |
+|---|---|---|
+| ふつうの Ruby | Ruby 本体 | 中身までオブジェクト指向 |
+| mruby・PicoRuby | Ruby を小さくしたもの。もう少し大きいマイコン向け | 中身までオブジェクト指向(クラスも定義できる) |
+| UIAPruby | Ruby の文法で書ける専用の言語。RAM 2KB のマイコン向け | 書き方はオブジェクト指向。中身はハードウェアを直接扱う命令(推測) |
 
 ## 書ける Ruby と、その制限
 
