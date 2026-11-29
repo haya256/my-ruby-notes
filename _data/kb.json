@@ -1,0 +1,12 @@
+{
+  "name": "my-ruby-notes",
+  "subject": "Ruby",
+  "owner_org": "Ruby 開発チーム",
+  "support_name": "Ruby 公式サイト",
+  "support_url": "https://www.ruby-lang.org/ja/",
+  "description": "Ruby の学習ノート(非公式の個人メモ)",
+  "github": "haya256/my-ruby-notes",
+  "author": "haya256",
+  "template_repo": "haya256/my-notes-template",
+  "is_template": false
+}
