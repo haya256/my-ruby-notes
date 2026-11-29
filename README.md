@@ -83,6 +83,7 @@ claude
 
 | ファイル | 内容 |
 |---|---|
+| `docs/01-hello-world.md` | Ruby で最初のプログラムを動かす(ruby コマンド・irb・-e) |
 
 <!-- toc:end -->
 

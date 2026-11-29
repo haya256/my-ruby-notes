@@ -23,6 +23,7 @@ Ruby本体のほか、Rubyと一緒によく使う外部の gem・ツールも�
 
 | 記事 | 内容 |
 |---|---|
+| [Hello World をやってみる](docs/01-hello-world.md) | Ruby で最初のプログラムを動かす(ruby コマンド・irb・-e) |
 
 <!-- toc:end -->
 
