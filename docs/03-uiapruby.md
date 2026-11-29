@@ -2,7 +2,7 @@
 title: UIAPruby で数百円のマイコンを Ruby で動かす
 nav_order: 3
 summary: UIAPduino 向けの Ruby 環境。ブラウザでバイトコードに変換するしくみと、できること・制限
-keywords: [UIAPruby, UIAPduino, URB Lab, マイコン, 電子工作, CH32V003, RISC-V, TinyVM, バイトコード, Prism, パーサー, オブジェクト指向, .urb, WebHID, Prism, mruby, Wakayama.rb, UIAP, Umeta & Ikki Automotive Parts, Arduino, GPIO, PWM, ADC, Lチカ]
+keywords: [UIAPruby, UIAPduino, URB Lab, マイコン, 電子工作, CH32V003, RISC-V, TinyVM, バイトコード, Prism, パーサー, オブジェクト指向, .urb, WebHID, Prism, mruby, Wakayama.rb, UIAP, Umeta & Ikki Automotive Parts, Arduino, URB Block Lab, ブロック, Scratch, EEPROM, GPIO, PWM, ADC, Lチカ]
 checked: 2026-11-29
 verified: ネットのみ
 thirdparty: [UIAPruby, UIAPduino]
@@ -15,6 +15,8 @@ source:
   - https://docs.zephyrproject.org/latest/boards/uiap/uiapduino_pro_micro_ch32v003/doc/index.html
   - https://www.ruby-lang.org/ja/news/2024/12/25/ruby-3-4-0-released/
   - https://github.com/ruby/prism
+  - https://tarosay.github.io/uiap-hid-web/uiapruby-block.html
+  - https://github.com/tarosay/scratch3-uiapduino
   - https://github.com/tarosay/uiap-hid-web/blob/main/docs/lib/urb/compiler.js
   - https://github.com/tarosay/uiap-hid-web/blob/main/docs/sketches/UIAPrubyVm/UIAPrubyVm.ino
 ---
@@ -181,6 +183,18 @@ SD 版では、6〜9番ピンは microSD カードが使うので、GPIO とし�
 2. **Ruby のコードを書く**:ブラウザのエディタに書く(見本のボタンもある)
 3. **コンパイル**:ボタンを押すと、`.urb` ファイルができる
 4. **送って動かす**:USB でつないで「SDカードに送信」→「RUN」。ファイル名を `main.urb` にすると、電源を入れたとき(5秒ほど待ってから)自動で動く
+
+## ブロックでも書ける(URB Block Lab)
+
+[URB Block Lab](https://tarosay.github.io/uiap-hid-web/uiapruby-block.html) では、Scratch のようにブロックをつないで UIAPruby のプログラムを作れる。
+
+- 画面に「ブロック」と「Ruby」の2つのタブがあり、ブロックを組むと、Ruby タブに UIAPruby のコードが出てくる(Ruby タブは読むだけで、直接は書きかえられない)
+- 流れは「ブロック → Ruby → バイトコード(URB1)→ ボードに書きこむ」。プログラムは PC ではなく、ボードの中で動く
+- ボードがなくても、ページを開いてブロックを組み、できた Ruby のコードを見たり、`.rb` ファイルに保存したりできる(ブロックを組むところは未確認)。動きを画面で再現するシミュレーターはない
+- ボードに書きこむには、microSD カードの SD 版ではなく、**EEPROM**(データを保存する小さなチップ)をつないだ構成が必要。使える EEPROM は CAT24M01WI か 24FC256
+- ブラウザは Chrome か Edge
+
+なお、本物の Scratch 3 から UIAPduino を操作する拡張機能([scratch3-uiapduino](https://github.com/tarosay/scratch3-uiapduino))もある。こちらは PC の中でプログラムが動き、USB でつないだボードをその場で操作するしくみで、Ruby のコードは作らない。
 
 ## メモ
 
