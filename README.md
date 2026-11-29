@@ -86,6 +86,7 @@ claude
 | `docs/01-hello-world.md` | Ruby で最初のプログラムを動かす(ruby コマンド・irb・-e) |
 | `docs/02-rbenv.md` | rbenv のしくみ、global・local・shell の使い分け、よくあるエラー |
 | `docs/03-uiapruby.md` | UIAPduino 向けの Ruby 環境。ブラウザでバイトコードに変換するしくみと、できること・制限 |
+| `docs/04-block-params.md` | ブロックが値を受けとるしくみ。いろいろな受けとり方と、_1・it などの別の書き方 |
 
 <!-- toc:end -->
 
