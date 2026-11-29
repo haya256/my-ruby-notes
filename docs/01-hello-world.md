@@ -29,7 +29,7 @@ ruby -v
 ruby 3.3.10 (2025-10-23 revision 343ea05002) [x86_64-linux]
 ```
 
-版が出ればOK。rbenv を使っていて `rbenv: ruby: command not found` と出たら、使う版が決まっていない。`rbenv versions` で入っている版を見て、`rbenv global 3.3.10`(PC 全体)か `rbenv local 3.3.10`(そのフォルダだけ。`.ruby-version` ができる)で決める。
+バージョンが出ればOK。rbenv を使っていて `rbenv: ruby: command not found` と出たら、使うバージョンが設定されていない。`rbenv versions` で入っているバージョンを見て、`rbenv global 3.3.10`(自分のユーザー全体)か `rbenv local 3.3.10`(そのフォルダだけ。`.ruby-version` ができる)で設定する。
 
 ### 1. ファイルに書いて動かす
 
@@ -111,4 +111,4 @@ ruby -e "puts 'Hello, #{1+1}'"
   bad.rb:1: unterminated string meets end of file (SyntaxError)
   ```
 - `ruby -e` を使うときは、外側を `'`、中の文字列を `"` にすると、シェル(bash)とぶつかりにくい。外側を `"` にすると、中の `$` や `` ` `` をシェルが先に読んでしまうので注意(`#{...}` はそのまま Ruby に渡ることを確認した)
-- 試した環境は WSL(Linux)+ rbenv の Ruby 3.3.10 だけ。Windows のコマンドプロンプトでは引用符の扱いがちがうので、`-e` の書き方が変わる(未確認)
+- この記事は WSL(Linux)+ rbenv の Ruby 3.3.10 で確認した。Windows のコマンドプロンプトでは引用符の扱いがちがうので、`-e` の書き方が変わる(未確認)

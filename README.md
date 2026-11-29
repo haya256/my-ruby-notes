@@ -84,6 +84,7 @@ claude
 | ファイル | 内容 |
 |---|---|
 | `docs/01-hello-world.md` | Ruby で最初のプログラムを動かす(ruby コマンド・irb・-e) |
+| `docs/02-rbenv.md` | rbenv のしくみ、global・local・shell の使い分け、よくあるエラー |
 
 <!-- toc:end -->
 
