@@ -91,6 +91,8 @@ claude
 | `docs/06-if.md` | if・elsif・else の書き方、偽になるのは false と nil だけ、後置 if・unless・三項演算子 |
 | `docs/07-nil.md` | nil は世界に1つだけの「何もない」オブジェクト。false や空の文字列とのちがい、nil が出てくる場面と防ぎ方 |
 | `docs/08-tr.md` | tr・tr_s の使い方、範囲(a-z)と否定(^)の書き方、gsub とのちがい、名前の由来 |
+| `docs/09-spinel.md` | Matz さんが作っている Ruby の AOT コンパイラ。AOT の意味、しくみ、できないこと、試し方 |
+| `docs/10-bareruby.md` | VM も GC も使わずに、Ruby の書き方でマイコンを動かす AOT コンパイラ。Spinel・PicoRuby とのちがいと、今の開発の状況 |
 
 <!-- toc:end -->
 
