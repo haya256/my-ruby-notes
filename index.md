@@ -30,6 +30,7 @@ Ruby本体のほか、Rubyと一緒によく使う外部の gem・ツールも�
 | [map で配列をまるごと変換する](docs/05-map.md) | 要素を1つずつ変換して新しい配列を作る map の使い方と、each とのちがい |
 | [if で条件によって処理を分ける](docs/06-if.md) | if・elsif・else の書き方、偽になるのは false と nil だけ、後置 if・unless・三項演算子 |
 | [nil・false・空の文字列のちがい(Ruby に null はない)](docs/07-nil.md) | nil は世界に1つだけの「何もない」オブジェクト。false や空の文字列とのちがい、nil が出てくる場面と防ぎ方 |
+| [tr で文字を1文字ずつ置きかえる](docs/08-tr.md) | tr・tr_s の使い方、範囲(a-z)と否定(^)の書き方、gsub とのちがい、名前の由来 |
 
 <!-- toc:end -->
 
